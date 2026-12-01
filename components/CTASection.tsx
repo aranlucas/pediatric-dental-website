@@ -14,9 +14,16 @@ export default function CTASection() {
             <Calendar className="w-5 h-5 mr-2" />
             Schedule Online
           </Button>
-          <Button size="lg" variant="outline" className="border-white text-white hover:bg-green-700 bg-transparent">
-            <Phone className="w-5 h-5 mr-2" />
-            Call (555) 123-4567
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="border-white text-white hover:bg-green-700 bg-transparent"
+          >
+            <a href="tel:+15551234567">
+              <Phone aria-hidden="true" className="w-5 h-5 mr-2" />
+              Call (555) 123-4567
+            </a>
           </Button>
         </div>
       </div>
