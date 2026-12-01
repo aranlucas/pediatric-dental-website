@@ -12,7 +12,7 @@ export default function Footer() {
         </div>
         <p className="text-gray-400 mb-4">Creating healthy smiles for life</p>
         <div className="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-6 text-sm">
-          <p>123 Children's Way, Suite 200, Hometown, ST 12345</p>
+          <p>123 Children&apos;s Way, Suite 200, Hometown, ST 12345</p>
           <a href="tel:+15551234567" className="text-green-400 hover:text-green-300">
             (555) 123-4567
           </a>

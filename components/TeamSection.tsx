@@ -6,7 +6,7 @@ export default function TeamSection() {
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-12">
           <h3 className="text-3xl font-bold text-gray-900 mb-4">Meet Our Pediatric Dentist</h3>
-          <p className="text-lg text-gray-600">Caring for your child's smile with expertise and compassion</p>
+          <p className="text-lg text-gray-600">Caring for your child&apos;s smile with expertise and compassion</p>
         </div>
         <div className="flex flex-col items-center">
           <div className="text-center">

@@ -39,7 +39,7 @@ export default function ServicesSection() {
               </div>
               <h4 className="text-xl font-semibold mb-3">Restorative Care</h4>
               <p className="text-gray-600">
-                Gentle fillings, crowns, and other treatments to restore your child's smile with minimal discomfort.
+                Gentle fillings, crowns, and other treatments to restore your child&apos;s smile with minimal discomfort.
               </p>
             </CardContent>
           </Card>
@@ -61,7 +61,7 @@ export default function ServicesSection() {
               </div>
               <h4 className="text-xl font-semibold mb-3">Emergency Care</h4>
               <p className="text-gray-600">
-                Prompt treatment for dental emergencies to relieve pain and protect your child's oral health.
+                Prompt treatment for dental emergencies to relieve pain and protect your child&apos;s oral health.
               </p>
             </CardContent>
           </Card>

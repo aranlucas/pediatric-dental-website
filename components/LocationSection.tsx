@@ -20,7 +20,7 @@ export default function LocationSection() {
                     <div>
                       <h4 className="font-semibold">Address</h4>
                       <p className="text-gray-600">
-                        123 Children's Way, Suite 200<br />Hometown, ST 12345
+                        123 Children&apos;s Way, Suite 200<br />Hometown, ST 12345
                       </p>
                     </div>
                   </div>

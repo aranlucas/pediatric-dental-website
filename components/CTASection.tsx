@@ -5,9 +5,9 @@ export default function CTASection() {
   return (
     <section className="py-16 px-4 bg-green-600">
       <div className="max-w-4xl mx-auto text-center">
-        <h3 className="text-3xl font-bold text-white mb-4">Ready to Schedule Your Child's Visit?</h3>
+        <h3 className="text-3xl font-bold text-white mb-4">Ready to Schedule Your Child&apos;s Visit?</h3>
         <p className="text-xl text-green-100 mb-8">
-          Join hundreds of happy families who trust us with their children's dental care.
+          Join hundreds of happy families who trust us with their children&apos;s dental care.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button size="lg" className="bg-white text-green-600 hover:bg-gray-100">
