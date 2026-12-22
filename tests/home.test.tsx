@@ -41,7 +41,7 @@ test.each([
 
   for (const href of hrefs()) {
     if (href.startsWith("#")) expect(container.querySelector(href), `no section for ${href}`).not.toBeNull()
-    else if (href.startsWith("/")) expect(existsSync(`app${href}/page.tsx`), `no page for ${href}`).toBe(true)
+    else if (href.startsWith("/")) expect(["(en)", "(es)"].some((root) => existsSync(`app/${root}${href}/page.tsx`)), `no page for ${href}`).toBe(true)
     else expect(href).toMatch(/^(tel:\+1\d{10}|https:\/\/.+)$/)
   }
   expect(screen.queryAllByRole("button")).toEqual([])

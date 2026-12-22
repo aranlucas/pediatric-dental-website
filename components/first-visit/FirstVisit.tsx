@@ -25,7 +25,6 @@ export default function FirstVisit({ language }: { language: Language }) {
 
   return (
     <div
-      lang={language}
       className={`${styles.page} min-h-screen bg-gradient-to-b from-sky-100 via-green-50 to-green-100 print:bg-none`}
     >
       <header className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 print:hidden">

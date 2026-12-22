@@ -24,10 +24,11 @@ const outputs = [
     `public/art/${name}.webp`,
     (i) => i.extract({ left, top, width: size, height: size }).resize(400).webp(webp),
   ]),
-  // Next.js serves these three by file convention.
+  // Next.js serves these two by file convention.
   ["app/icon.png", (i) => i.extract({ left: 40, top: 520, width: 600, height: 600 }).resize(96).png({ palette: true })],
   ["app/apple-icon.png", (i) => i.extract({ left: 40, top: 520, width: 600, height: 600 }).resize(180).png({ palette: true })],
-  ["app/opengraph-image.jpg", (i) => i.resize(1200, 630, { fit: "cover" }).jpeg({ quality: 80, mozjpeg: true })],
+  // The picture shown when someone shares a link.
+  ["public/art/share.jpg", (i) => i.resize(1200, 630, { fit: "cover" }).jpeg({ quality: 80, mozjpeg: true })],
 ]
 
 await mkdir("public/art", { recursive: true })
