@@ -7,7 +7,7 @@ const description =
   "Gentle, friendly dental care for babies, kids and teens with Dr. Yani, a pediatric dentist who speaks English and Spanish."
 
 export const metadata: Metadata = {
-  title: practice.name,
+  title: { default: practice.name, template: `%s | ${practice.name}` },
   description,
   metadataBase: practice.siteUrl ? new URL(practice.siteUrl) : undefined,
   alternates: practice.siteUrl ? { canonical: "/" } : undefined,
@@ -15,8 +15,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: practice.name,
-    title: practice.name,
-    description,
   },
   twitter: { card: "summary_large_image" },
 }

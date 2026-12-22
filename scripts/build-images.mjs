@@ -14,7 +14,16 @@ const outputs = [
     [`public/art/jungle-${width}.avif`, (i) => i.resize(width).avif(avif)],
     [`public/art/jungle-${width}.webp`, (i) => i.resize(width).webp(webp)],
   ]),
-  ["public/art/giraffe.webp", (i) => i.extract({ left: 2060, top: 0, width: 560, height: 560 }).resize(320).webp(webp)],
+  ...Object.entries({
+    giraffe: [2060, 0, 560],
+    "giraffe-hello": [165, 60, 420],
+    lion: [0, 470, 690],
+    zebra: [640, 585, 500],
+    "zebra-brush": [1920, 560, 480],
+  }).map(([name, [left, top, size]]) => [
+    `public/art/${name}.webp`,
+    (i) => i.extract({ left, top, width: size, height: size }).resize(400).webp(webp),
+  ]),
   // Next.js serves these three by file convention.
   ["app/icon.png", (i) => i.extract({ left: 40, top: 520, width: 600, height: 600 }).resize(96).png({ palette: true })],
   ["app/apple-icon.png", (i) => i.extract({ left: 40, top: 520, width: 600, height: 600 }).resize(180).png({ palette: true })],

@@ -1,0 +1,101 @@
+/*
+ * Stamps and wishes are plain checkboxes, and :has() carries their state
+ * around the page. Everything but the Print button works without JavaScript.
+ */
+
+.rounded {
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Footprints leading from one stop to the next. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 1.25rem;
+  color: var(--color-green-300);
+}
+.steps > :nth-child(odd) {
+  transform: translateX(-0.9rem) rotate(172deg);
+}
+.steps > :nth-child(even) {
+  transform: translateX(0.9rem) rotate(188deg);
+}
+.stop:has(:checked) + .steps {
+  color: var(--color-green-700);
+}
+
+.stamp {
+  opacity: 0;
+  transform: rotate(-14deg) scale(1.6);
+}
+.stop:has(:checked) .stamp {
+  opacity: 1;
+  transform: rotate(-14deg);
+}
+.stamped,
+.stop:has(:checked) .notStamped {
+  display: none;
+}
+.stop:has(:checked) .stamped {
+  display: inline;
+}
+
+/* The card's own row of paws fills in to match. */
+.paw {
+  color: var(--color-green-200);
+}
+.page:has([data-stop="hello"]:checked) [data-paw="hello"],
+.page:has([data-stop="chair"]:checked) [data-paw="chair"],
+.page:has([data-stop="roar"]:checked) [data-paw="roar"],
+.page:has([data-stop="brush"]:checked) [data-paw="brush"],
+.page:has([data-stop="pause"]:checked) [data-paw="pause"] {
+  color: var(--color-green-700);
+}
+
+.done {
+  display: none;
+}
+.page:not(:has([data-stop]:not(:checked))) .done {
+  display: inline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    transition:
+      transform 260ms cubic-bezier(0.3, 1.7, 0.5, 1),
+      opacity 90ms;
+  }
+  .steps,
+  .paw {
+    transition: color 300ms;
+  }
+  .stop:has(:checked) .friend {
+    animation: cheer 600ms ease-in-out;
+  }
+}
+
+@keyframes cheer {
+  25% {
+    transform: rotate(-7deg) scale(1.04);
+  }
+  60% {
+    transform: rotate(6deg) scale(1.04);
+  }
+}
+
+@page {
+  margin: 0.5in;
+}
+
+@media print {
+  .card {
+    print-color-adjust: exact;
+    break-inside: avoid;
+  }
+  /* Print only what the child picked. With nothing picked, print every line to tick by hand. */
+  .card:has(.wish :checked) .wish:not(:has(:checked)) {
+    display: none;
+  }
+}
