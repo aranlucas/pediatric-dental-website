@@ -1,30 +1,31 @@
-import type { Metadata } from 'next'
-import { GeistSans } from 'geist/font/sans'
-import { GeistMono } from 'geist/font/mono'
-import './globals.css'
+import type { Metadata, Viewport } from "next"
+import { GeistSans } from "geist/font/sans"
+import { practice } from "@/lib/practice"
+import "./globals.css"
+
+const description =
+  "Gentle, friendly dental care for babies, kids and teens with Dr. Yani, a pediatric dentist who speaks English and Spanish."
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.app',
+  title: practice.name,
+  description,
+  metadataBase: practice.siteUrl ? new URL(practice.siteUrl) : undefined,
+  alternates: practice.siteUrl ? { canonical: "/" } : undefined,
+  robots: practice.published ? undefined : { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    siteName: practice.name,
+    title: practice.name,
+    description,
+  },
+  twitter: { card: "summary_large_image" },
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export const viewport: Viewport = { themeColor: "#ffffff" }
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <head>
-        <style>{`
-html {
-  font-family: ${GeistSans.style.fontFamily};
-  --font-sans: ${GeistSans.variable};
-  --font-mono: ${GeistMono.variable};
-}
-        `}</style>
-      </head>
+    <html lang="en" className={GeistSans.variable}>
       <body>{children}</body>
     </html>
   )

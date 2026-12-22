@@ -1,27 +1,54 @@
-import { Phone, Heart } from "lucide-react"
+import { Heart } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { formatPhone, type Practice } from "@/lib/practice"
 
-export default function Header() {
+const links = [
+  { href: "#care", label: "Our care" },
+  { href: "#dr-yani", label: "Dr. Yani" },
+  { href: "#coverage", label: "Insurance" },
+  { href: "#visit", label: "Visit" },
+]
+
+export default function Header({ practice }: { practice: Practice }) {
+  const { name, tagline, phone, bookingUrl } = practice
+  const action = bookingUrl
+    ? { href: bookingUrl, label: "Book a visit" }
+    : phone
+      ? { href: `tel:${phone}`, label: `Call ${formatPhone(phone)}` }
+      : null
+
   return (
-    <header className="bg-white shadow-sm sticky top-0 z-50">
-      <div className="max-w-6xl mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-              <Heart className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Little Smiles Pediatric Dentistry</h1>
-              <p className="text-sm text-gray-600">Creating healthy smiles for life</p>
-            </div>
-          </div>
-          <div className="hidden md:flex items-center space-x-6">
-            <a href="tel:+15551234567" className="flex items-center space-x-2 text-green-600 hover:text-green-700">
-              <Phone className="w-4 h-4" />
-              <span className="font-medium">(555) 123-4567</span>
-            </a>
-            <Button className="bg-green-500 hover:bg-green-600">Schedule Appointment</Button>
-          </div>
+    <header className="sticky top-0 z-50 bg-white shadow-sm">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 md:py-4">
+        <a href="#main" className="flex items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-green-700 md:size-10">
+            <Heart aria-hidden="true" className="size-5 text-white" />
+          </span>
+          <span>
+            <span className="block font-bold leading-tight text-gray-900 md:text-xl">{name}</span>
+            <span className="hidden text-sm text-gray-600 sm:block">{tagline}</span>
+          </span>
+        </a>
+        <div className="flex w-full items-center justify-between gap-6 md:w-auto">
+          <nav aria-label="Main">
+            <ul className="-mx-2 flex">
+              {links.map(({ href, label }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    className="block whitespace-nowrap px-2 py-3 text-sm font-medium text-gray-700 hover:text-green-800 md:px-3 md:text-base"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {action && (
+            <Button asChild className="hidden bg-green-700 hover:bg-green-800 lg:inline-flex">
+              <a href={action.href}>{action.label}</a>
+            </Button>
+          )}
         </div>
       </div>
     </header>
