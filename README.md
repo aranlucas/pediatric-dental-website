@@ -1,0 +1,29 @@
+# Little Smiles Pediatric Dentistry
+
+A one-page website built with Next.js. It is prerendered, collects no data and needs no environment variables.
+
+```sh
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+## Before launch
+
+Practice details live in [`lib/practice.ts`](lib/practice.ts). Anything set to `null` stays hidden, along with the buttons that depend on it. Fill in each value once it is confirmed.
+
+- [ ] `name`, `tagline`: is this the real practice name?
+- [ ] `phone`: turns on the Call buttons
+- [ ] `address`: turns on the address and directions link
+- [ ] `hours`
+- [ ] `bookingUrl`: turns on the Book buttons. Leave it `null` if visits are booked by phone only.
+- [ ] `insurancePlans`
+- [ ] `siteUrl`: the final domain
+- [ ] Dr. Yani's full name, credentials and biography (`components/TeamSection.tsx`)
+- [ ] A real photo of Dr. Yani, and of the office if you want one
+- [ ] Whether the practice offers sedation, emergency visits, payment plans or parking. The original template claimed all of these, so they were removed until someone confirms them.
+- [ ] `published: true`, last. Until then the page tells search engines not to index it.
+
+## Images
+
+`assets/jungle-banner.png` is the original painting and is never served. `pnpm images` encodes the versions the site uses. Commit the results.
