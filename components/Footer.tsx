@@ -1,25 +1,36 @@
 import { Heart } from "lucide-react"
+import { directionsUrl, formatAddress, formatPhone, type Practice } from "@/lib/practice"
 
-export default function Footer() {
+export default function Footer({ practice }: { practice: Practice }) {
+  const { name, tagline, address, phone } = practice
+
   return (
-    <footer className="bg-gray-900 text-white py-8 px-4">
-      <div className="max-w-6xl mx-auto text-center">
-        <div className="flex items-center justify-center space-x-3 mb-4">
-          <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-            <Heart className="w-5 h-5 text-white" />
+    <footer className="bg-gray-900 px-4 py-8 text-white [&_a:focus-visible]:outline-green-400">
+      <div className="mx-auto max-w-6xl text-center">
+        <div className="mb-4 flex items-center justify-center gap-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-green-700">
+            <Heart aria-hidden="true" className="size-5" />
+          </span>
+          <p className="text-xl font-bold">{name}</p>
+        </div>
+        <p className="text-gray-300">{tagline}</p>
+        {(address || phone) && (
+          <div className="mt-4 flex flex-col items-center justify-center gap-2 text-sm sm:flex-row sm:gap-6">
+            {address && (
+              <a href={directionsUrl(address)} className="hover:text-green-300">
+                {formatAddress(address)}
+              </a>
+            )}
+            {phone && (
+              <a href={`tel:${phone}`} className="text-green-400 hover:text-green-300">
+                {formatPhone(phone)}
+              </a>
+            )}
           </div>
-          <h4 className="text-xl font-bold">Little Smiles Pediatric Dentistry</h4>
-        </div>
-        <p className="text-gray-400 mb-4">Creating healthy smiles for life</p>
-        <div className="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-6 text-sm">
-          <p>123 Children's Way, Suite 200, Hometown, ST 12345</p>
-          <a href="tel:+15551234567" className="text-green-400 hover:text-green-300">
-            (555) 123-4567
-          </a>
-        </div>
-        <div className="mt-6 pt-6 border-t border-gray-800 text-sm text-gray-400">
-          <p>&copy; 2024 Little Smiles Pediatric Dentistry. All rights reserved.</p>
-        </div>
+        )}
+        <p className="mt-6 border-t border-gray-800 pt-6 text-sm text-gray-300">
+          © {new Date().getFullYear()} {name}
+        </p>
       </div>
     </footer>
   )
