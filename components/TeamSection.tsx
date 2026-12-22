@@ -39,8 +39,8 @@ export default function TeamSection({ practice }: { practice: Practice }) {
           <h3 className="text-2xl font-semibold mb-4">Our Philosophy</h3>
           <p className="text-gray-700 max-w-3xl mx-auto">
             At {practice.name}, we believe that every child deserves a positive dental experience.
-            We create a welcoming, fear-free environment where children feel safe and comfortable. Our goal is to
-            establish healthy oral habits that will last a lifetime while making each visit enjoyable and educational.
+            Our goal is for children to feel safe and comfortable here, and to leave with healthy habits that last a
+            lifetime.
           </p>
         </div>
       </div>

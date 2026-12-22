@@ -85,6 +85,11 @@ describe("search result data", () => {
     expect(data(container)).toBeUndefined()
   })
 
+  test.each(["phone", "address"] as const)("is left out of a published site with no confirmed %s", (field) => {
+    const { container } = render(<Home practice={{ ...confirmed, [field]: null }} />)
+    expect(data(container)).toBeUndefined()
+  })
+
   test("describes the practice once published", () => {
     const { container } = render(<Home practice={confirmed} />)
     expect(JSON.parse(data(container)!)).toMatchObject({ "@type": "Dentist", telephone: "+12065550123" })

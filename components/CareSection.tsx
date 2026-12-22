@@ -10,7 +10,7 @@ const topics = [
   {
     icon: Baby,
     title: "First teeth",
-    text: "Dentists suggest a first visit by a baby’s first birthday. It’s mostly a quick look and time for your questions.",
+    text: "Plan a first visit when the first tooth comes in, and no later than the first birthday. It may include an exam and time for your questions.",
   },
   {
     icon: MessageCircleHeart,
