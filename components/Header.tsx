@@ -3,9 +3,10 @@ import { Button } from "@/components/ui/button"
 import { formatPhone, type Practice } from "@/lib/practice"
 
 const links = [
+  { href: "#first-visit", label: "First visit" },
   { href: "#care", label: "Our care" },
   { href: "#dr-yani", label: "Dr. Yani" },
-  { href: "#coverage", label: "Insurance" },
+  { href: "#coverage", label: "Insurance", wideOnly: true },
   { href: "#visit", label: "Visit" },
 ]
 
@@ -32,8 +33,8 @@ export default function Header({ practice }: { practice: Practice }) {
         <div className="flex w-full items-center justify-between gap-6 md:w-auto">
           <nav aria-label="Main">
             <ul className="-mx-2 flex">
-              {links.map(({ href, label }) => (
-                <li key={href}>
+              {links.map(({ href, label, wideOnly }) => (
+                <li key={href} className={wideOnly ? "hidden md:block" : undefined}>
                   <a
                     href={href}
                     className="block whitespace-nowrap px-2 py-3 text-sm font-medium text-gray-700 hover:text-green-800 md:px-3 md:text-base"

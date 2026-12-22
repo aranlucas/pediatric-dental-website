@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, test } from "vitest"
 import Home from "@/components/Home"
@@ -40,6 +41,7 @@ test.each([
 
   for (const href of hrefs()) {
     if (href.startsWith("#")) expect(container.querySelector(href), `no section for ${href}`).not.toBeNull()
+    else if (href.startsWith("/")) expect(["(en)", "(es)"].some((root) => existsSync(`app/${root}${href}/page.tsx`)), `no page for ${href}`).toBe(true)
     else expect(href).toMatch(/^(tel:\+1\d{10}|https:\/\/.+)$/)
   }
   expect(screen.queryAllByRole("button")).toEqual([])
@@ -49,7 +51,7 @@ describe("contact details", () => {
   test("offers no way to call, book or get directions before they are confirmed", () => {
     render(<Home practice={unconfirmed} />)
 
-    expect(hrefs().filter((href) => !href.startsWith("#"))).toEqual([])
+    expect(hrefs().filter((href) => !/^[#/]/.test(href))).toEqual([])
     expect(screen.getByText(/our address, phone number, and office hours will be posted here/i)).toBeTruthy()
   })
 

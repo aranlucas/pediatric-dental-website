@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // With one root layout per language, the 404 page needs a root of its own.
+  experimental: { globalNotFound: true },
   images: {
     // Images are encoded ahead of time by `pnpm images`, so the on-demand
     // optimizer endpoint (/_next/image) stays switched off.

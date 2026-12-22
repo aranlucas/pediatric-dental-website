@@ -1,6 +1,7 @@
 import CareSection from "@/components/CareSection"
 import ContactSection from "@/components/ContactSection"
 import CoverageSection from "@/components/CoverageSection"
+import FirstVisitSection from "@/components/FirstVisitSection"
 import Footer from "@/components/Footer"
 import Header from "@/components/Header"
 import HeroSection from "@/components/HeroSection"
@@ -21,6 +22,7 @@ export default function Home({ practice }: { practice: Practice }) {
       <Header practice={practice} />
       <main id="main" tabIndex={-1} className="outline-none">
         <HeroSection practice={practice} />
+        <FirstVisitSection />
         <CareSection />
         <TeamSection practice={practice} />
         <CoverageSection practice={practice} />
