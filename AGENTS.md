@@ -7,3 +7,10 @@
 - Test observable contracts and avoid assertions tied to incidental implementation details. Do not reproduce production logic in assertions or mocks.
 - Label temporary scaffolding as such and remove it when the investigation ends. Keep checks that serve as maintainable regression tests.
 - Never delete or weaken a failing test to make the suite pass.
+
+## Verify locally
+
+Run `pnpm check` (about 20 seconds). It runs ESLint, the type check, the Vitest unit tests, then `next build` and the Playwright browser tests (`e2e/`) against the production build on a random local port. CI runs the same command.
+
+- First time only: `pnpm exec playwright install chromium`.
+- Not covered: Firefox and Safari, real printing (print CSS is checked with emulated print media), and image or layout appearance.
