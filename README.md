@@ -8,7 +8,7 @@ A small website built with Next.js. Every page is prerendered, collects no data 
 ```sh
 pnpm install
 pnpm dev        # http://localhost:3000
-pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm check      # lint, typecheck, unit tests, then build and browser tests
 ```
 
 ## Before launch
