@@ -12,5 +12,5 @@
 
 Run `pnpm check` (about 20 seconds). It runs ESLint, the type check, the Vitest unit tests, then `next build` and the Playwright browser tests (`e2e/`) against the production build on a random local port. CI runs the same command.
 
-- First time only: `pnpm exec playwright install chromium`.
+- First time only: `pnpm exec playwright install --only-shell chromium`.
 - Not covered: Firefox and Safari, real printing (print CSS is checked with emulated print media), and image or layout appearance.
