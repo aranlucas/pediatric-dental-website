@@ -9,71 +9,58 @@ description: Verify the pediatric dental site by running the production build an
 
 ## Launch
 
-Port 4504 must be free.
+The site is built in a scratch copy, so your checkout, its `.next` and a running `pnpm dev` stay as they are. Two runs can go side by side.
 
 ```sh
-OUT=$(mktemp -d); URL=http://127.0.0.1:4504
-pnpm install --frozen-lockfile
-serve() { pnpm build > $OUT/build.log 2>&1 || tail -30 $OUT/build.log; node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4504 > $OUT/app.log 2>&1 & }
-up() { curl -s -o /dev/null -w '%{http_code}\n' --retry 90 --retry-delay 1 --retry-connrefused $URL/; }
-stop() { kill $(lsof -tnP -iTCP:4504 -sTCP:LISTEN); sleep 1; }
-serve; up
-pw() { (cd "$OUT" && npx -y @playwright/cli@latest -s=pediatric "$@"); }
-quiet() { pw "$@" | grep -A3 '^### Error'; }
-text() { pw --raw eval "document.querySelector('main').innerText"; }
+ROOT=$PWD; RUN=$(mktemp -d) && EVIDENCE=${VERIFY_EVIDENCE:-$(mktemp -d)} && SESSION="pediatric-$(basename "$RUN")" && echo "evidence: $EVIDENCE"
+copy() { mkdir -p "$1" && git -C "$ROOT" ls-files -coz --exclude-standard | (cd "$ROOT" && tar --null -T - -cf -) | tar -xf - -C "$1"; }
+build() { (cd "$1" && pnpm install --frozen-lockfile && pnpm build) > "$EVIDENCE/$2.log" 2>&1 || tail -30 "$EVIDENCE/$2.log"; }
+free() { for PORT in 4504 4505 4506 4507 4508 4509; do lsof -nP -iTCP:$PORT -sTCP:LISTEN > /dev/null || return 0; done; echo 'no free port'; return 1; }
+start() { cd "$1" && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port "$PORT"; }
+serve() { free && URL="http://127.0.0.1:$PORT" || return 1; start "$1" > "$RUN/app.log" 2>&1 & APP=$!; SITE=$1; up; }
+up() { curl -s -o /dev/null -w '%{http_code}\n' --retry 60 --retry-delay 1 --retry-connrefused "$URL/"; }
+stop() { kill "$APP"; wait "$APP" 2> /dev/null; }
+copy "$RUN/site" && build "$RUN/site" build; serve "$RUN/site"
 ```
 
-Ready at `200`; `$OUT/app.log` must say `Ready`.
+`200` means it answers. The browser is the `playwright cli` that ships with the pinned `@playwright/test`:
+
+```sh
+pw() { (cd "$RUN" && "$RUN/site/node_modules/.bin/playwright" cli -s="$SESSION" "$@"); }
+quiet() { pw "$@" | grep -A3 '^### Error'; }
+pw open "$URL/first-visit" | grep 'Page Title'
+```
+
+Ready when it prints the title `My first visit`.
+
+## Doctor
+
+Read-only. Run it after every `serve`. Expect `owned`, then a count above `0`, then nothing.
+
+```sh
+doctor() {
+  [ "$(lsof -tnP -iTCP:$PORT -sTCP:LISTEN)" = "$APP" ] && echo owned       # the port belongs to the process this run started
+  curl -s "$URL/" | grep -c "$(cat "$SITE/.next/BUILD_ID")"                # the page comes from the build in the copy
+  (cd "$ROOT" && find app components lib public package.json -newer "$RUN/site/.next/BUILD_ID")   # a source file newer than the build: launch again
+}
+doctor
+```
 
 ## Drive
 
-1. Rehearse the visit with the keyboard. Stamping all five stops shows the done message; a language switch starts a fresh card. Expect `5`, `true`, then `0`, `es`.
+Read [features/README.md](features/README.md), then run the files your change touches. For shared code or styles, run all four in the listed order; the last one restarts the site with fake details.
 
-   ```sh
-   pw open $URL/first-visit
-   pw --raw run-code "async page => { for (const box of await page.locator('input[data-stop]').all()) { await box.focus(); await page.keyboard.press('Space') } return page.locator('input[data-stop]:checked').count() }"
-   pw --raw eval "document.querySelector('main [role=status] span').checkVisibility({ visibilityProperty: true, opacityProperty: true })"
-   quiet click "getByRole('link', { name: 'Español' })"; sleep 1
-   pw --raw eval "document.querySelectorAll('input[data-stop]:checked').length"; pw --raw eval "document.documentElement.lang"
-   ```
+## Evidence
 
-2. Print the card as a PDF with one wish picked. Look at it: one page, the lion, the picked wish only, no buttons.
-
-   ```sh
-   quiet goto $URL/first-visit; quiet run-code "async page => { await page.locator('fieldset input').nth(1).check(); await page.pdf({ path: '$OUT/card.pdf', printBackground: true, format: 'Letter' }) }"
-   grep -ac '/Type */Page\b' $OUT/card.pdf; sips -s format png $OUT/card.pdf --out $OUT/card.png >/dev/null
-   ```
-
-3. Every page fits a 320px phone and loads every picture. Expect `0 0` for each path (overflow, broken images) and `404` for an unknown path, whose page is the jungle one.
-
-   ```sh
-   quiet resize 320 640
-   for page in / /first-visit /primera-visita /nowhere; do quiet goto $URL$page; pw --raw run-code "async page => { for (const image of await page.locator('img').all()) { await image.scrollIntoViewIfNeeded(); await image.evaluate(i => i.decode().catch(() => {})) } return page.evaluate(() => (document.documentElement.scrollWidth - innerWidth) + ' ' + [...document.images].filter(i => !i.naturalWidth).length) }"; done
-   text; curl -s -o /dev/null -w '%{http_code}\n' $URL/nowhere; pw screenshot --filename=lost.png
-   ```
-
-4. Nothing unconfirmed leaks. Expect no `tel:` link and `noindex`, plus the frame guard. Then fill in fake details in a copy of the site and build that: expect `tel:+12065550123`, the booking link, the plan and one `Dentist` block with `noindex` gone. `lib/practice.ts` in the checkout must stay as it was.
-
-   ```sh
-   facts() { curl -s $URL/ | grep -oE 'tel:\+[0-9]+|https://book.example.test|Example Dental Plan|"@type":"Dentist"|noindex' | sort -u; }
-   facts; curl -sI $URL/ | grep -i content-security-policy
-   BEFORE=$(git hash-object lib/practice.ts); stop; cp -cR . $OUT/site; cd $OUT/site
-   sed -i.bak -e 's/published: false/published: true/' -e 's/phone: null,/phone: "+12065550123",/' -e 's|bookingUrl: null,|bookingUrl: "https://book.example.test",|' -e 's/insurancePlans: null,/insurancePlans: ["Example Dental Plan"],/' -e 's/address: null,/address: { street: "1 Test St", city: "Seattle", region: "WA", postalCode: "98101" },/' lib/practice.ts; rm lib/practice.ts.bak
-   serve; up; facts; quiet resize 1280 800; quiet goto $URL/; pw screenshot --full-page --filename=published.png
-   cd - > /dev/null; [ "$BEFORE" = "$(git hash-object lib/practice.ts)" ] && echo 'checkout untouched'
-   pw console error
-   ```
-
-A real printer, Safari and Firefox stay unverified.
+`$EVIDENCE` holds the build logs, the screenshots and the printed card. Open every PNG and `card.pdf`. The site stores and sends nothing, so there are no side effects to check beyond the page itself.
 
 ## Clean up
 
 ```sh
-pw close; stop
+pw close; stop; lsof -nP -iTCP:$PORT -sTCP:LISTEN || echo "port $PORT free"
+cd "$ROOT" && rm -rf "${RUN:?}"; git status --porcelain; ls "$EVIDENCE"; echo "evidence kept: $EVIDENCE"
 ```
-
-The copy with the fake details, the screenshots and `card.pdf` stay in `$OUT`.
 
 ## Report
 
-List the journeys driven, the values printed, and the screenshot paths. If the build or start failed, quote `$OUT/build.log` or `$OUT/app.log`.
+List the feature files driven, the values printed, what the pictures showed, and the evidence path. If the build failed, quote its log. Say that a real printer, Safari, Firefox and the real practice details were not checked.
