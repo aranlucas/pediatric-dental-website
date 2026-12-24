@@ -52,15 +52,15 @@ Ready at `200`; `$OUT/app.log` must say `Ready`.
    text; curl -s -o /dev/null -w '%{http_code}\n' $URL/nowhere; pw screenshot --filename=lost.png
    ```
 
-4. Nothing unconfirmed leaks. Expect no `tel:` link and `noindex`, plus the frame guard. Then fill in fake details and rebuild: expect `tel:+12065550123`, the booking link, the plan and one `Dentist` block with `noindex` gone. Restore the file.
+4. Nothing unconfirmed leaks. Expect no `tel:` link and `noindex`, plus the frame guard. Then fill in fake details in a copy of the site and build that: expect `tel:+12065550123`, the booking link, the plan and one `Dentist` block with `noindex` gone. `lib/practice.ts` in the checkout must stay as it was.
 
    ```sh
    facts() { curl -s $URL/ | grep -oE 'tel:\+[0-9]+|https://book.example.test|Example Dental Plan|"@type":"Dentist"|noindex' | sort -u; }
    facts; curl -sI $URL/ | grep -i content-security-policy
-   cp lib/practice.ts $OUT/practice.ts; stop
+   BEFORE=$(git hash-object lib/practice.ts); stop; cp -cR . $OUT/site; cd $OUT/site
    sed -i.bak -e 's/published: false/published: true/' -e 's/phone: null,/phone: "+12065550123",/' -e 's|bookingUrl: null,|bookingUrl: "https://book.example.test",|' -e 's/insurancePlans: null,/insurancePlans: ["Example Dental Plan"],/' -e 's/address: null,/address: { street: "1 Test St", city: "Seattle", region: "WA", postalCode: "98101" },/' lib/practice.ts; rm lib/practice.ts.bak
    serve; up; facts; quiet resize 1280 800; quiet goto $URL/; pw screenshot --full-page --filename=published.png
-   cp $OUT/practice.ts lib/practice.ts; git diff --stat lib/practice.ts
+   cd - > /dev/null; [ "$BEFORE" = "$(git hash-object lib/practice.ts)" ] && echo 'checkout untouched'
    pw console error
    ```
 
@@ -72,7 +72,7 @@ A real printer, Safari and Firefox stay unverified.
 pw close; stop
 ```
 
-The last build holds the fake details, so run `pnpm build` again before serving it. Screenshots and `card.pdf` stay in `$OUT`.
+The copy with the fake details, the screenshots and `card.pdf` stay in `$OUT`.
 
 ## Report
 
