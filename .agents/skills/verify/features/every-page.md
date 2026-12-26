@@ -21,7 +21,7 @@ Preconditions: the shell and baseline from [README.md](README.md).
 
    ```sh
    quiet resize 320 640
-   fits() { quiet goto "$URL$1"; pw --raw run-code "async page => { for (const image of await page.locator('img').all()) { await image.scrollIntoViewIfNeeded(); await image.evaluate(i => i.decode().catch(() => {})) } return page.evaluate(() => (document.documentElement.scrollWidth - innerWidth) + ' ' + [...document.images].filter(i => !i.naturalWidth).length) }"; }
+   fits() { quiet goto "$URL$1"; pw --raw run-code "async page => { for (const image of await page.locator('img').all()) { await image.scrollIntoViewIfNeeded(); await image.evaluate(i => i.decode().catch(() => {})) } return page.evaluate(() => (document.documentElement.scrollWidth - innerWidth) + ' ' + [...document.images].filter(i => i.naturalWidth === 0).length) }"; }
    fits /; pw screenshot --full-page --filename="$EVIDENCE/home-phone.png" | grep -F '[Screenshot'
    fits /first-visit; fits /primera-visita; fits /nowhere
    ```
@@ -29,7 +29,7 @@ Preconditions: the shell and baseline from [README.md](README.md).
 2. Read the unknown page. Expect the English and Spanish sentences and "Back to the start", then `404`.
 
    ```sh
-   pw --raw eval "document.querySelector('main').innerText"; curl -s -o /dev/null -w '%{http_code}\n' "$URL/nowhere"
+   pw --raw eval "document.querySelector('main').innerText" && doctor >/dev/null && curl -sS -m 10 -o /dev/null -w '%{http_code}\n' "$URL/nowhere"
    pw screenshot --filename="$EVIDENCE/lost.png" | grep -F '[Screenshot'
    ```
 
