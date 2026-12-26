@@ -12,7 +12,12 @@ description: Verify the pediatric dental site by running the production build an
 The site is built in a scratch copy, so your checkout, its `.next` and a running `pnpm dev` stay as they are. Use one run per shell. Save the printed assignments. To recover in another shell, paste them and the first block before Clean up.
 
 ```sh
-owned() { [ -n "$RUN" ] && [ -f "$RUN/.verify-run" ] && [ -d "$EVIDENCE" ] && [ "$(cat "$RUN/.verify-run")" = "$RUN $EVIDENCE" ] && [ "$(cd "$RUN" && pwd -P)" = "$RUN" ]; }
+owned() {
+  [ -n "$RUN" ] && [ -f "$RUN/.verify-run" ] && [ "$(cat "$RUN/.verify-run")" = "$RUN $EVIDENCE" ] &&
+  [ "$(cd "$RUN" && pwd -P)" = "$RUN" ] && [ -d "$EVIDENCE" ] && [ "$(cd "$EVIDENCE" && pwd -P)" = "$EVIDENCE" ] &&
+  case "$EVIDENCE/" in "$RUN/"*) return 1;; esac
+}
+listening() { listener=$(lsof -tnP -iTCP:"$1" -sTCP:LISTEN) && [ "$listener" = "$2" ]; }
 inventory() {
   PIDS=$(ps -ax -o pid=) && echo "$PIDS" | grep -qw "$$" &&
   CWD=$(lsof -a -u "$(id -u)" -d cwd -Fpn) && echo "$CWD" | grep -qx "p$$" &&
@@ -23,10 +28,15 @@ stop() {
   [ -f "$RUN/pid" ] || return 0
   pid=$(cat "$RUN/pid") && echo "$pid" | grep -Eq '^[1-9][0-9]*$' || return 1
   if echo "$PIDS" | grep -qw "$pid"; then
+    site=$(cat "$RUN/site-path") && case "$site" in "$RUN/site"|"$RUN/filled") ;; *) return 1;; esac &&
+    cwd=$(lsof -a -p "$pid" -d cwd -Fn) && echo "$cwd" | grep -Fxq "n$site" &&
+    port=$(cat "$RUN/port") && { listening "$port" "$pid" || unused "$port"; } &&
+    identity=$(ps -p "$pid" -o pid=,lstart=) && [ -n "$identity" ] && [ "$identity" = "$(cat "$RUN/identity")" ] &&
     log=$(lsof -a -p "$pid" -d 1 -Fn) && echo "$log" | grep -Fxq "n$RUN/app.log" && kill "$pid" || return 1
     for i in {1..50}; do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   fi
-  inventory && ! echo "$PIDS" | grep -qw "$pid" && rm "$RUN/pid"
+  inventory && ! echo "$PIDS" | grep -qw "$pid" && ! echo "$BUSY" | grep -qx "$pid" &&
+  ! kill -0 "$pid" 2>/dev/null && rm "$RUN/pid"
 }
 cli() { (cd "$RUN" && HOME="$RUN/home" site/node_modules/.bin/playwright cli -s="pediatric-${RUN##*/}" "$@"); }
 unused() { listeners=$(lsof -nP -iTCP:"$1" -sTCP:LISTEN 2>&1) && return 1; [ "$?" = 1 ] && [ -z "$listeners" ]; }
@@ -37,7 +47,7 @@ clean_up() {
   if [ -f "$RUN/port" ]; then
     port=$(cat "$RUN/port") && unused "$port" && echo "port $port free" || return 1
   fi
-  rm -rf "${RUN:?}" && ls "$EVIDENCE" && echo "evidence kept: $EVIDENCE"
+  owned && rm -rf "${RUN:?}" && ls "$EVIDENCE" && echo "evidence kept: $EVIDENCE"
 }
 ```
 
@@ -50,11 +60,12 @@ start() { cd "$1" && HOME="$RUN/home" NEXT_TELEMETRY_DISABLED=1 exec node node_m
 serve() {
   owned && inventory && free && echo "$PORT" > "$RUN/port" || return 1
   SITE=$1; URL="http://127.0.0.1:$PORT"
+  echo "$SITE" > "$RUN/site-path" || return 1
   start "$SITE" > "$RUN/app.log" 2>&1 & APP=$!
-  echo "$APP" > "$RUN/pid" || return 1
+  echo "$APP" > "$RUN/pid" && ps -p "$APP" -o pid=,lstart= > "$RUN/identity" || return 1
   for i in {1..60}; do
     kill -0 "$APP" 2>/dev/null || return 1
-    curl -fs -m 3 -o /dev/null -w '%{http_code}\n' "$URL/" && return 0
+    listening "$PORT" "$APP" && curl -fs -m 3 -o /dev/null -w '%{http_code}\n' "$URL/" && return 0
     sleep 1
   done
   return 1
@@ -79,10 +90,10 @@ Run after every `serve`. Expect `owned` and a positive match count. Relaunch aft
 ```sh
 doctor() {
   owned && [ -n "$APP" ] && [ "$(cat "$RUN/pid")" = "$APP" ] &&
-  listener=$(lsof -tnP -iTCP:$PORT -sTCP:LISTEN) && [ "$listener" = "$APP" ] && echo owned &&
+  listening "$PORT" "$APP" && echo owned &&
   id_build=$(cat "$SITE/.next/BUILD_ID") && [ -n "$id_build" ] &&
-  html=$(curl -fsS -m 10 "$URL/") && printf '%s\n' "$html" | grep -Fc "$id_build" &&
-  newer=$(cd "$ROOT" && find app components lib public package.json next.config.mjs pnpm-lock.yaml -newer "$RUN/site/.next/BUILD_ID") && [ -z "$newer" ]
+  html=$(curl -fsS -m 10 "$URL/") && printf '%s\n' "$html" | grep -Fc -- "$id_build" &&
+  newer=$(cd "$ROOT" && find app components lib public package.json next.config.mjs tsconfig.json postcss.config.mjs pnpm-lock.yaml -newer "$RUN/site/.next/BUILD_ID") && [ -z "$newer" ]
 }
 pw() { doctor >/dev/null && cli "$@"; }
 quiet() { pw "$@" | grep -A3 '^### Error'; }
