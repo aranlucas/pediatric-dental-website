@@ -9,8 +9,6 @@ for (const language of ["en", "es"] as const satisfies Language[]) {
       await page.goto(paths[language])
       const done = page.getByRole("status").getByText(t.done)
 
-      await expect(done, "done message should be hidden at the start").toBeHidden()
-
       for (const [index, id] of stopIds.entries()) {
         await expect(done, `done message should stay hidden with ${index} of ${stopIds.length} stops stamped`).toBeHidden()
         await page.locator(`input[data-stop="${id}"]`).check({ force: true })

@@ -33,7 +33,7 @@ export default function FirstVisitSection() {
               asChild
               size="lg"
               variant="outline"
-              className="h-12 border-green-700 bg-white text-base text-green-800 hover:bg-green-50 hover:text-green-900"
+              className="h-12 text-base"
             >
               <Link href={paths.es} lang="es">
                 Practica en español

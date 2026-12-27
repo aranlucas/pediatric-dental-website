@@ -45,7 +45,7 @@ export default function HeroSection({ practice }: { practice: Practice }) {
                   asChild
                   size="lg"
                   variant="outline"
-                  className="h-12 border-green-700 bg-white text-base text-green-800 hover:bg-green-50 hover:text-green-900"
+                  className="h-12 text-base"
                 >
                   <a href="#care">Explore our care</a>
                 </Button>
