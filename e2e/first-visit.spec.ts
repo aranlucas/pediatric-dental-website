@@ -5,6 +5,23 @@ for (const language of ["en", "es"] as const satisfies Language[]) {
   const t = words[language]
 
   test.describe(`first visit (${language})`, () => {
+    test.describe("keyboard navigation without JavaScript", () => {
+      test.use({ javaScriptEnabled: false })
+
+      test("skips the rehearsal and continues to the first wish", async ({ page }) => {
+        await page.goto(paths[language])
+        await page.keyboard.press("Tab")
+        const skip = page.getByRole("link", { name: t.card.skip })
+        await expect(skip).toBeFocused()
+        await expect(skip).toBeInViewport()
+
+        await page.keyboard.press("Enter")
+        await expect(page.getByRole("heading", { name: t.card.heading })).toBeFocused()
+        await page.keyboard.press("Tab")
+        await expect(page.getByRole("checkbox", { name: t.card.wishes[wishIds[0]] })).toBeFocused()
+      })
+    })
+
     test("shows the done message only after every stop is stamped", async ({ page }) => {
       await page.goto(paths[language])
       const done = page.getByRole("status").getByText(t.done)

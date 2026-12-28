@@ -22,6 +22,7 @@ type Words = {
   done: string
   grownUps: string
   card: {
+    skip: string
     heading: string
     intro: string
     title: string
@@ -75,6 +76,7 @@ export const words: Record<Language, Words> = {
     grownUps:
       "For grown-ups: every office and every visit is a little different, so treat this as practice, not a schedule. Ask the dentist what your child’s visit will include.",
     card: {
+      skip: "Skip to the comfort card",
       heading: "Make your comfort card",
       intro: "Pick the things that help you. Print your card, or show it on a phone when you arrive.",
       title: "My comfort card",
@@ -135,6 +137,7 @@ export const words: Record<Language, Words> = {
     grownUps:
       "Para los adultos: cada consultorio y cada visita son un poco diferentes. Esto es una práctica, no un programa. Pregunten al dentista qué incluirá la visita.",
     card: {
+      skip: "Ir a la tarjeta de ayuda",
       heading: "Haz tu tarjeta",
       intro: "Elige las cosas que te ayudan. Imprime tu tarjeta o muéstrala en un teléfono al llegar.",
       title: "Mi tarjeta de ayuda",
