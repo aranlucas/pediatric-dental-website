@@ -27,6 +27,12 @@ export default function FirstVisit({ language }: { language: Language }) {
     <div
       className={`${styles.page} min-h-screen bg-gradient-to-b from-sky-100 via-green-50 to-green-100 print:bg-none`}
     >
+      <a
+        href="#card-heading"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-10 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-medium focus:text-green-800 print:hidden"
+      >
+        {t.card.skip}
+      </a>
       <header className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 print:hidden">
         <Link href="/" className="flex items-center gap-2 py-2 font-medium text-green-900 hover:underline">
           <ArrowLeft aria-hidden="true" className="size-4" />
@@ -110,7 +116,11 @@ export default function FirstVisit({ language }: { language: Language }) {
             <p role="status" className={`${styles.rounded} mb-6 min-h-8 text-2xl font-bold text-green-800`}>
               <span className={styles.done}>{t.done}</span>
             </p>
-            <h2 id="card-heading" className={`${styles.rounded} mb-3 text-4xl font-bold text-green-900`}>
+            <h2
+              id="card-heading"
+              tabIndex={-1}
+              className={`${styles.rounded} mb-3 text-4xl font-bold text-green-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-800`}
+            >
               {t.card.heading}
             </h2>
             <p className="text-lg text-gray-800">{t.card.intro}</p>
